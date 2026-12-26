@@ -37,7 +37,8 @@ function matchesWildcardHostname(hostname: string, wildcardSuffix: string): bool
 
 export function isAllowedRedirectUri(allowedUri: string, requestedUri: string): boolean {
 	const allowed = safeParseUrl(allowedUri);
-	const requested = safeParseUrl(decodeURIComponent(requestedUri));
+	// `searchParams.get()` has already decoded this value, and the client redirects to it as is.
+	const requested = safeParseUrl(requestedUri);
 
 	if (!allowed || !requested) {
 		return false;
