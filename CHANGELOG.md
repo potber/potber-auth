@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.8.1] - 2026-12-27
+
+### Fixed
+
+- Users stay signed in when `potber-api` has a problem.
+- Logins stop with an error after 30 seconds if `potber-api` does not respond.
+- After signing in, users are always sent to the registered address of the client.
+- Only the session durations offered by the login form are accepted.
+
+### Chores
+
+- Updated dependencies, which fixes most known vulnerabilities.
+- The container image only contains the files needed to run the service.
+- Dependabot is active again.
+
 ## [1.8.0] - 2026-12-27
 
 ### Added

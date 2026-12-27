@@ -1,6 +1,6 @@
 {
 	"name": "potber-auth",
-	"version": "1.8.0",
+	"version": "1.8.1",
 	"private": true,
 	"description": "An authentication service for forum.mods.de based on OAuth using potber-api.",
 	"repository": "https://github.com/potber/potber-auth",
