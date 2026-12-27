@@ -8,7 +8,10 @@ import { error, fail } from '@sveltejs/kit';
 import { log } from '$lib/logging/index.js';
 
 /** @type {import('./$types').PageServerLoad} */
-export const load = async ({ cookies, url, request }) => {
+export const load = async ({ cookies, url, setHeaders }) => {
+	// The page may contain an access token
+	setHeaders({ 'cache-control': 'no-store' });
+
 	const clientid = url.searchParams.get('client_id');
 	const client = clients.find((client) => client.id === clientid);
 	if (!clientid) error(400, 'Missing client_id. Did you forget to include it?');
@@ -41,7 +44,7 @@ export const load = async ({ cookies, url, request }) => {
 			return {};
 		} else {
 			// If the session is valid, there's no need for them to sign in again
-			return { session: session, accessToken: accessToken };
+			return { session: { username: session.username }, accessToken };
 		}
 	} else return {};
 };
