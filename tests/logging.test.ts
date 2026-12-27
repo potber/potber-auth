@@ -91,6 +91,23 @@ test('should log the reason for an unreachable API', async () => {
 	);
 });
 
+test('should stop waiting for an API that does not respond', async ({ page }) => {
+	await startServer({ VITE_API_TIMEOUT_MS: '500' });
+	await page.goto(authorizeUrl);
+	await page.getByLabel('Username').fill('SlowUser');
+	await page.getByLabel('Passwort').fill('TestPassword');
+	await page.getByRole('button', { name: 'Anmelden' }).click();
+	await expect(page.getByText('Das hat leider nicht geklappt. Versuche es nochmal.')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Anmelden' })).toBeEnabled();
+	expect(getEntries()).toContainEqual(
+		expect.objectContaining({
+			level: 'error',
+			message: 'API request failed.',
+			error_type: 'TimeoutError'
+		})
+	);
+});
+
 test('should not log health checks', async () => {
 	await startServer();
 	await fetch(`${origin}/healthz`);

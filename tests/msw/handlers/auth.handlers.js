@@ -1,4 +1,4 @@
-import { http, HttpResponse, passthrough } from 'msw';
+import { delay, http, HttpResponse, passthrough } from 'msw';
 import { createAccessToken, readAccessToken } from '../fixtures/session.js';
 
 export const authHandlers = [
@@ -10,6 +10,9 @@ export const authHandlers = [
 		if (username === 'TestUser' && password === 'TestPassword') {
 			// The 'correct' username and password during tests is "TestUser" and "TestPassword"
 			return HttpResponse.json({ access_token: createAccessToken(Number(lifetime)) });
+		} else if (username === 'SlowUser') {
+			// Never responds
+			await delay('infinite');
 		} else if (username === 'LockedUser') {
 			// The 'locked' username during tests is "LockedUser"
 			return new HttpResponse('Forbidden', { status: 403 });
