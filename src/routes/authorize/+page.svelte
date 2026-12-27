@@ -13,16 +13,13 @@
 	export let data;
 
 	/** @type {Login.State} */
-	$: state = data.session && data.accessToken ? { status: 'active' } : { status: 'none' };
-
-	/** @type {Pick<App.Session, 'username'> | undefined} */
-	$: session = data.session;
+	let state = data.session && data.accessToken ? { status: 'active' } : { status: 'none' };
 
 	/** @type {string } */
-	$: accessToken = data.accessToken ?? '';
+	let accessToken = data.accessToken ?? '';
 
 	/** @type {boolean} */
-	$: submitIsBusy = state.status === 'success' || state === 'pending';
+	$: submitIsBusy = state.status === 'success' || state.status === 'pending';
 
 	export function continueWithLogin() {
 		redirect(data.redirectUri, accessToken, 1000);
@@ -30,23 +27,25 @@
 </script>
 
 <span class={`backdrop ${state.status}`}></span>
-<div class={`login-container`}>
+<div class="login-container">
 	<div class="upper-section">
-		{#if session && accessToken}
-			<SessionPanel {session} {accessToken} redirectUri={data.redirectUri} />
+		{#if data.session && data.accessToken}
+			<SessionPanel
+				session={data.session}
+				accessToken={data.accessToken}
+				redirectUri={data.redirectUri}
+			/>
 		{:else}
 			<form
 				method="POST"
 				action="?/login"
 				use:enhance={() => {
-					state = 'pending';
+					state = { status: 'pending' };
 					return async ({ result }) => {
 						if (result.type === 'success' && result.data) {
 							state = { status: 'success', code: 200 };
 							// @ts-ignore
 							accessToken = result.data.accessToken;
-							// @ts-ignore
-							session = result.data.session;
 							continueWithLogin();
 						} else {
 							state = { status: 'failed', code: result.status };

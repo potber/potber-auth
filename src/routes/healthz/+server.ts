@@ -1,7 +1,4 @@
-/**
- * Used by
- * @type {import('./$types').RequestHandler}
- * */
-export function GET() {
-	return Response.json({ status: 'OK' });
-}
+import type { RequestHandler } from './$types';
+
+/** Used to check whether the service is running. */
+export const GET: RequestHandler = () => Response.json({ status: 'OK' });
