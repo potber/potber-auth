@@ -18,4 +18,9 @@ export const lifetimeOptions = [
 	}
 ];
 
+/** Checks a value that has been submitted by the login form. */
+export function isAllowedLifetime(lifetime: unknown) {
+	return lifetimeOptions.some(({ value }) => String(value) === lifetime);
+}
+
 export const defaultLifetimeOption = lifetimeOptions[0];
