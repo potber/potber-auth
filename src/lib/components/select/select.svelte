@@ -21,9 +21,10 @@
 		}}
 		{...$$restProps}
 	>
-		{#each options as option}
-			<option value={option.value} selected={defaultOption === option}>{option.label}</option
-			>{/each}
+		{#each options as option (option.value)}
+			<option value={option.value} selected={defaultOption === option}>
+				{option.label}
+			</option>{/each}
 	</select>
 	<label for={`${componentId}-select`}>{label}</label>
 	<Fa icon={faChevronDown} />
