@@ -25,7 +25,7 @@
 	$: submitIsBusy = state.status === 'success' || state === 'pending';
 
 	export function continueWithLogin() {
-		redirect(accessToken, 1000);
+		redirect(data.redirectUri, accessToken, 1000);
 	}
 </script>
 
@@ -33,7 +33,7 @@
 <div class={`login-container`}>
 	<div class="upper-section">
 		{#if session && accessToken}
-			<SessionPanel {session} {accessToken} />
+			<SessionPanel {session} {accessToken} redirectUri={data.redirectUri} />
 		{:else}
 			<form
 				method="POST"

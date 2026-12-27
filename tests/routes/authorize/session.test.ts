@@ -6,8 +6,8 @@ const authorizePath = `/authorize?client_id=45a14ddc-e3d3-4b5b-a45a-a04946974adc
 const cookieName = 'potber-auth-session';
 const day = 24 * 60 * 60;
 
-async function login(page: Page) {
-	await page.goto(authorizePath);
+async function login(page: Page, path = authorizePath) {
+	await page.goto(path);
 	await page.getByLabel('Username').fill('TestUser');
 	await page.getByLabel('Passwort').fill('TestPassword');
 	await page.getByLabel('Sitzungsdauer').selectOption({ label: 'Ein Tag' });
@@ -98,4 +98,11 @@ test('should only expose the required data to a signed-in user', async ({ page, 
 	expect(html).toContain(accessToken);
 	expect(html).toContain('TestUser');
 	expect(html).not.toContain('test-cookie');
+});
+
+test('should use the registered address instead of the requested one', async ({ page }) => {
+	// Allowed, but not written exactly like the registered address
+	const requested = encodeURIComponent('https://user@potber.de:443/auth/callback#');
+	await login(page, authorizePath.replace(/redirect_uri=.*/, `redirect_uri=${requested}`));
+	await expectHandover(page);
 });

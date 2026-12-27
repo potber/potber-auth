@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { isAllowedRedirectUri } from '../../src/lib/utils/redirect-uri.utils';
+import { getRedirectTarget, isAllowedRedirectUri } from '../../src/lib/utils/redirect-uri.utils';
 
 const exact = 'https://potber.de/auth/callback';
 const wildcard = 'https://*.preview.potber.de/auth/callback';
@@ -34,5 +34,27 @@ const cases: [reason: string, allowed: string, requested: string, expected: bool
 for (const [reason, allowed, requested, expected] of cases) {
 	test(`should ${expected ? 'accept' : 'reject'} ${reason}`, () => {
 		expect(isAllowedRedirectUri(allowed, requested)).toBe(expected);
+	});
+}
+
+for (const [reason, allowed, requested, expected] of [
+	['the registered address', exact, 'https://user@potber.de:443/auth/callback', exact],
+	['the registered host in any case', exact, 'https://example.com/other', exact],
+	['a custom scheme', customScheme, customScheme, customScheme],
+	[
+		'the requested subdomain of a wildcard',
+		wildcard,
+		'https://user@pr-1.preview.potber.de/auth/callback',
+		'https://pr-1.preview.potber.de/auth/callback'
+	],
+	[
+		'the registered domain of a wildcard in any case',
+		wildcard,
+		'https://pr-1.example.com/other',
+		'https://pr-1.preview.potber.de/auth/callback'
+	]
+]) {
+	test(`should redirect to ${reason}`, () => {
+		expect(getRedirectTarget(allowed, requested)).toBe(expected);
 	});
 }
