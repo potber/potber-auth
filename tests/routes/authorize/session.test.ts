@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readAccessToken } from '../../msw/fixtures/session.js';
+
+const redirectUri = 'https://potber.de/auth/callback';
+const authorizePath = `/authorize?client_id=45a14ddc-e3d3-4b5b-a45a-a04946974adc&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}`;
+const cookieName = 'potber-auth-session';
+const day = 24 * 60 * 60;
+
+async function login(page: Page) {
+	await page.goto(authorizePath);
+	await page.getByLabel('Username').fill('TestUser');
+	await page.getByLabel('Passwort').fill('TestPassword');
+	await page.getByLabel('Sitzungsdauer').selectOption({ label: 'Ein Tag' });
+	await page.getByRole('button', { name: 'Anmelden' }).click();
+}
+
+/** Waits for the client's callback page and checks everything that has been handed over to it. */
+async function expectHandover(page: Page) {
+	await page.waitForURL(`${redirectUri}#**`);
+	const url = new URL(page.url());
+	expect(url.origin + url.pathname + url.search).toBe(redirectUri);
+
+	const params = new URLSearchParams(url.hash.slice(1));
+	expect([...params.keys()]).toEqual(['access_token', 'token_type', 'expires_in']);
+	expect(readAccessToken(params.get('access_token')!)).toMatchObject({ username: 'TestUser' });
+	expect(params.get('token_type')).toBe('bearer');
+	expect(Number(params.get('expires_in'))).toBeGreaterThan(day - 60);
+	expect(Number(params.get('expires_in'))).toBeLessThanOrEqual(day);
+}
+
+test.beforeEach(async ({ page }) => {
+	// Stands in for the client's callback page.
+	await page.route('https://potber.de/**', (route) => route.fulfill({ body: 'callback' }));
+});
+
+test('should hand the token over to the client after signing in', async ({ page }) => {
+	await login(page);
+	await expectHandover(page);
+});
+
+test('should store the session in a protected cookie', async ({ page, context }) => {
+	await login(page);
+	await expectHandover(page);
+
+	const cookie = (await context.cookies()).find(({ name }) => name === cookieName);
+	// `secure` is missing here because SvelteKit turns it off for http://localhost.
+	expect(cookie).toMatchObject({
+		domain: 'localhost',
+		path: '/',
+		httpOnly: true,
+		sameSite: 'Strict'
+	});
+	expect(Math.floor(cookie!.expires)).toBe(readAccessToken(cookie!.value).exp);
+});
+
+test('should continue with an existing session', async ({ page }) => {
+	await login(page);
+	await expectHandover(page);
+
+	await page.goto(authorizePath);
+	await expect(page.getByText('Du bist angemeldet als: TestUser')).toBeVisible();
+	await page.getByRole('button', { name: 'Fortfahren' }).click();
+	await expectHandover(page);
+});
+
+test('should delete the session when signing out', async ({ page, context }) => {
+	await login(page);
+	await expectHandover(page);
+
+	await page.goto(authorizePath);
+	await page.getByRole('button', { name: 'Abmelden' }).click();
+	await expect(page.getByLabel('Username')).toBeVisible();
+	expect((await context.cookies()).map(({ name }) => name)).not.toContain(cookieName);
+});
+
+test('should discard an invalid session and ask to sign in again', async ({ page, context }) => {
+	await context.addCookies([
+		{ name: cookieName, value: 'invalid', domain: 'localhost', path: '/' }
+	]);
+	await page.goto(authorizePath);
+	await expect(page.getByLabel('Username')).toBeVisible();
+	expect((await context.cookies()).map(({ name }) => name)).not.toContain(cookieName);
+});

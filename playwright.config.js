@@ -10,7 +10,11 @@ const config = {
 		// { name: 'setup', testMatch: 'tests/setup.ts' },
 		{
 			name: 'chromium',
-			use: { ...devices['Desktop Chrome'] }
+			use: {
+				...devices['Desktop Chrome'],
+				// Tests must never reach a real site.
+				launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'] }
+			}
 			// dependencies: ['setup']
 		}
 	],

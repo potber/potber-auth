@@ -75,3 +75,18 @@ test("should fail due to the user's account being locked", async ({ page }) => {
 		)
 	).toBeVisible();
 });
+
+test('should offer session lifetimes that match their labels', async ({ page }) => {
+	await page.goto(validRoutePath);
+	const day = 24 * 60 * 60;
+	const select = page.locator('select[name="lifetime"]');
+	for (const [label, seconds] of [
+		['Ein Jahr', 365 * day],
+		['Ein Monat', 30 * day],
+		['Ein Tag', day],
+		['Eine Stunde', 60 * 60]
+	] as const) {
+		await select.selectOption({ label });
+		await expect(select).toHaveValue(String(seconds));
+	}
+});
