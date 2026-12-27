@@ -71,6 +71,9 @@ GET https://my-app.com/auth/callback#access_token=...&token_type=bearer&expires_
 Let's break down the **Access Token Response**:
 
 - `access_token` contains the JWT that encodes the entire session. You can use it to authenticate a user towards `potber-api` or simply validate whether the user has been able to log in at all. If you're interested in the details of the session (e.g. the username of the user), you can decode the token yourself or use `potber-api`'s [GET /auth/session](https://api.potber.de/swagger#/Authentication/AuthController_session) endpoint (more on that later).
+
+  > ⚠ The token also contains the user's forum session cookie. Anyone who has the token can act as the user on `forum.mods.de` until the session ends. Store it safely, never log it, and only send it to services you trust.
+
 - `token_type` tells the client that the token is of type `bearer` (`potber-auth` does not support other token types). Bearer tokens are sent in subsequent requests using the following syntax (with `...` representing the token):
 
 ```
@@ -101,7 +104,7 @@ As mentioned earlier, `potber-auth` is semi-compliant with regard to the OAuth s
 
 ### <a name='UnsupportedFlows'></a>Unsupported Flows
 
-`potber-auth` does not provide support for any OAuth flows besides [Implicit Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-1.3.2). This means that more secure flows like [Authorization Code Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-4.1) are currently not supported. The reason for this is that `potber-auth` is a very niche use case. The data it provides access to is not sensitive and attack vectors like MitM attacks are extremely unlikely. The benefit of the `Implicit Grant` flow is that clients request the token directly, making it very convenient and simple to implement for both the authorization server (`potber-auth`) and the client. `potber-auth` attempts to diminish the weaknesses of `Implicit Grant` by maintaining an allowlist for `redirect_uri`s.
+`potber-auth` does not provide support for any OAuth flows besides [Implicit Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-1.3.2). This means that more secure flows like [Authorization Code Grant](https://datatracker.ietf.org/doc/html/rfc6749#section-4.1) are currently not supported. The reason for this is that `potber-auth` is a very niche use case. The benefit of the `Implicit Grant` flow is that clients request the token directly, making it very convenient and simple to implement for both the authorization server (`potber-auth`) and the client. `potber-auth` attempts to diminish the weaknesses of `Implicit Grant` by maintaining an allowlist for `redirect_uri`s.
 
 ### <a name='UnsupportedOptionalParameters'></a>Unsupported Optional Parameters
 

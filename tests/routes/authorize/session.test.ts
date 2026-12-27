@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readAccessToken } from '../../msw/fixtures/session.js';
+import { createAccessToken, readAccessToken } from '../../msw/fixtures/session.js';
 
 const redirectUri = 'https://potber.de/auth/callback';
 const authorizePath = `/authorize?client_id=45a14ddc-e3d3-4b5b-a45a-a04946974adc&response_type=token&redirect_uri=${encodeURIComponent(redirectUri)}`;
@@ -22,7 +22,11 @@ async function expectHandover(page: Page) {
 
 	const params = new URLSearchParams(url.hash.slice(1));
 	expect([...params.keys()]).toEqual(['access_token', 'token_type', 'expires_in']);
-	expect(readAccessToken(params.get('access_token')!)).toMatchObject({ username: 'TestUser' });
+	// Some clients use the forum cookie inside the token to call forum.mods.de directly.
+	expect(readAccessToken(params.get('access_token')!)).toMatchObject({
+		username: 'TestUser',
+		cookie: 'test-cookie'
+	});
 	expect(params.get('token_type')).toBe('bearer');
 	expect(Number(params.get('expires_in'))).toBeGreaterThan(day - 60);
 	expect(Number(params.get('expires_in'))).toBeLessThanOrEqual(day);
@@ -80,4 +84,18 @@ test('should discard an invalid session and ask to sign in again', async ({ page
 	await page.goto(authorizePath);
 	await expect(page.getByLabel('Username')).toBeVisible();
 	expect((await context.cookies()).map(({ name }) => name)).not.toContain(cookieName);
+});
+
+test('should only expose the required data to a signed-in user', async ({ page, context }) => {
+	const accessToken = createAccessToken(day);
+	await context.addCookies([
+		{ name: cookieName, value: accessToken, domain: 'localhost', path: '/' }
+	]);
+	const response = await page.goto(authorizePath);
+	expect(response!.headers()['cache-control']).toBe('no-store');
+
+	const html = await response!.text();
+	expect(html).toContain(accessToken);
+	expect(html).toContain('TestUser');
+	expect(html).not.toContain('test-cookie');
 });
