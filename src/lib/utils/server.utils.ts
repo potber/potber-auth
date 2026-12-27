@@ -25,7 +25,11 @@ export async function fetchApi(
 	};
 
 	try {
-		const response = await fetch(url, { headers, ...request });
+		const response = await fetch(url, {
+			headers,
+			signal: AbortSignal.timeout(appConfig.apiTimeoutMs),
+			...request
+		});
 		log('API response received.', {
 			context: 'Fetch',
 			fields: {
