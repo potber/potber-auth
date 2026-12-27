@@ -10,3 +10,19 @@ jobs:
 
   test:
     uses: potber/.github/.github/workflows/npm_test-playwright.yml@v2
+
+  # Builds the image and starts it. The image is otherwise only built after
+  # merging, when staging gets deployed.
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t potber-auth .
+      - name: Start image and check health
+        run: |
+          docker run -d --name potber-auth -p 3000:3000 potber-auth
+          curl -sSf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:3000/healthz \
+            || { docker logs potber-auth; exit 1; }

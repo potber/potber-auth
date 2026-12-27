@@ -1,6 +1,5 @@
+# Only the listed files are available to the image build.
 *
-!.dockerignore
-!Dockerfile
 !.npmrc
 !package.json
 !package-lock.json
@@ -8,6 +7,4 @@
 !tsconfig.json
 !vite.config.js
 !src
-!src/**
 !static
-!static/**
