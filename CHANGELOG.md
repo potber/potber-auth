@@ -4,6 +4,45 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.8.0] - 2026-12-27
+
+### Added
+
+- Security headers: pages only load their own content, cannot be embedded in other sites, and are always opened via HTTPS.
+- Failed logins and rejected authorization requests are logged with a reason.
+
+### Changed
+
+- Logs are now written as JSON, one object per line. Query strings are no longer logged.
+- The README explains that the access token contains the user's forum session.
+
+### Fixed
+
+- The login page no longer receives a separate copy of the forum session cookie. The access token has not changed.
+
+### Chores
+
+- Lint and tests run on Node 24, like the service itself.
+- The tests cover the whole login, including the redirect to the client.
+
+## [1.7.1] - 2026-12-27
+
+### Fixed
+
+- `redirect_uri` is validated exactly as it is used. Addresses that are encoded twice are rejected.
+- The session duration "Ein Monat" lasts 30 days instead of 7.
+
+### Chores
+
+- Releases are deployed to Bunny Magic Containers.
+
+## [1.7.0] - 2026-04-12
+
+### Added
+
+- Added support for preview deployments of `potber-client`.
+- Added `potdroid` as a client.
+
 ## [1.6.0] - 2026-03-08
 
 ### Chores
