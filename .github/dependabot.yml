@@ -1,19 +1,29 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
-
+# Options: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
-updates: []
-#   - package-ecosystem: 'npm' # See documentation for possible values
-#    directory: '/' # Location of package manifests
-#    schedule:
-#      interval: 'weekly'
-#    automerge: true
-#    target-branch: 'main'
-#    labels:
-#      - 'dependencies'
-#      - 'automerge'
-#    ignore:
-#      - dependency-name: '*'
-#        update-types: ['version-update:semver-major']
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # New versions are only proposed after a week, so that broken or malicious
+    # releases can be discovered first. Security updates are not delayed.
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Has to match the Node version in `.nvmrc`.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Node major versions are upgraded manually together with `.nvmrc`.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
