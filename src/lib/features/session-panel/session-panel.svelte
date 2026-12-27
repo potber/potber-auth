@@ -14,8 +14,8 @@
 	/** @type {string} */
 	export let redirectUri;
 
-	$: redirecting = false;
-	$: signOutIsBusy = false;
+	let redirecting = false;
+	let signOutIsBusy = false;
 
 	export function continueWithSession() {
 		redirecting = true;
