@@ -1,7 +1,10 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, passthrough } from 'msw';
 import { createAccessToken, readAccessToken } from '../fixtures/session.js';
 
 export const authHandlers = [
+	// Nothing listens on this port, so the connection is refused.
+	http.post('http://127.0.0.1:4999/auth/login', () => passthrough()),
+
 	http.post('https://api.potber.de/auth/login', async ({ request }) => {
 		const { username, password, lifetime } = await request.json();
 		if (username === 'TestUser' && password === 'TestPassword') {

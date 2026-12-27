@@ -26,6 +26,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 
 export const handleError: HandleServerError = ({ error, event, status }) => {
+	// Unknown pages end up here as well. They are covered by the response log.
+	if (status < 500) return;
+
 	log('Unhandled request error.', {
 		context: 'Response',
 		error,

@@ -10,5 +10,6 @@ server.listen({ onUnhandledRequest: 'error' });
 // let SvelteKit handle everything else, including serving prerendered pages and static assets
 app.use(handler);
 
-app.listen(4173);
-console.log('Test Server is listening on port 4173.');
+const port = Number(process.env.TEST_PORT ?? 4173);
+app.listen(port);
+console.log(`Test Server is listening on port ${port}.`);

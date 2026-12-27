@@ -10,9 +10,17 @@ interface LogOptions {
 	level?: LogLevel;
 }
 
+/** Returns the reason behind an error, e.g. `ECONNREFUSED` for a failed `fetch`. */
+function getErrorCause({ cause }: Error): string | undefined {
+	if (!(cause instanceof Error)) return undefined;
+	if ('code' in cause) return String(cause.code);
+	return cause.message;
+}
+
 function getErrorFields(error: unknown): LogFields {
 	if (error instanceof Error) {
 		return {
+			error_cause: getErrorCause(error),
 			error_message: error.message,
 			error_type: error.name,
 			stack: error.stack
