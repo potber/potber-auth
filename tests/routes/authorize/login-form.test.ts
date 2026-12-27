@@ -90,3 +90,17 @@ test('should offer session lifetimes that match their labels', async ({ page }) 
 		await expect(select).toHaveValue(String(seconds));
 	}
 });
+
+for (const [reason, form] of [
+	['a duration that is not offered', { lifetime: '999999999' }],
+	['a missing duration', {}],
+	['a missing password', { lifetime: '3600', password: '' }]
+] as const) {
+	test(`should reject a login with ${reason}`, async ({ request, baseURL }) => {
+		const response = await request.post('/authorize?/login', {
+			headers: { accept: 'application/json', origin: baseURL! },
+			form: { username: 'TestUser', password: 'TestPassword', ...form }
+		});
+		expect(await response.json()).toMatchObject({ type: 'failure', status: 400 });
+	});
+}

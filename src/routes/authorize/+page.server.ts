@@ -1,5 +1,6 @@
 import { appConfig } from '$lib/config/app.config';
 import { clients } from '$lib/config/clients.config';
+import { isAllowedLifetime } from '$lib/config/login.config';
 import { fetchApi } from '$lib/utils/server.utils.js';
 import { createExpiryDate } from '$lib/utils/misc.utils.js';
 import { getRedirectOrigin, isAllowedRedirectUri } from '$lib/utils/redirect-uri.utils.js';
@@ -95,9 +96,7 @@ export const actions = {
 		const password = data.get('password');
 		const lifetime = data.get('lifetime');
 
-		if (!username || !password || !lifetime) {
-			error(500);
-		}
+		if (!username || !password || !isAllowedLifetime(lifetime)) return fail(400);
 
 		const response = await fetchApi(appConfig.apiLoginEndpoint, {
 			request: {
