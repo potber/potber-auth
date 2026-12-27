@@ -15,7 +15,7 @@
 	/** @type {Login.State} */
 	$: state = data.session && data.accessToken ? { status: 'active' } : { status: 'none' };
 
-	/** @type {App.Session | undefined} */
+	/** @type {Pick<App.Session, 'username'> | undefined} */
 	$: session = data.session;
 
 	/** @type {string } */
