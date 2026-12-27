@@ -2,7 +2,11 @@ import { appConfig } from '$lib/config/app.config';
 import { clients } from '$lib/config/clients.config';
 import { fetchApi } from '$lib/utils/server.utils.js';
 import { createExpiryDate } from '$lib/utils/misc.utils.js';
-import { getRedirectOrigin, isAllowedRedirectUri } from '$lib/utils/redirect-uri.utils.js';
+import {
+	getRedirectOrigin,
+	getRedirectTarget,
+	isAllowedRedirectUri
+} from '$lib/utils/redirect-uri.utils.js';
 import { getSession } from '$lib/utils/server.utils.js';
 import { error, fail } from '@sveltejs/kit';
 import { log } from '$lib/logging/index.js';
@@ -62,15 +66,17 @@ export const load = async ({ cookies, url, setHeaders }) => {
 			'Missing redirect_uri. Did you forget to include it?',
 			fields
 		);
-	const isAllowed = client.allowedRedirectUris.some((uri) =>
+	const allowedUri = client.allowedRedirectUris.find((uri) =>
 		isAllowedRedirectUri(uri, redirectUri)
 	);
-	if (!isAllowed)
+	if (!allowedUri)
 		rejectRequest(
 			'invalid_redirect_uri',
 			"Invalid redirect_uri. Did you forget to specify that URI in 'src/lib/config/clients.config.ts'?",
 			{ ...fields, redirect_origin: getRedirectOrigin(redirectUri) }
 		);
+
+	const page = { clientId, redirectUri: getRedirectTarget(allowedUri, redirectUri) };
 
 	// In case the user is currently signed in, we need to validate the session
 	const accessToken = cookies.get(appConfig.sessionCookieName);
@@ -79,12 +85,12 @@ export const load = async ({ cookies, url, setHeaders }) => {
 		if (!session) {
 			// If the session is invalid, we terminate it
 			cookies.delete(appConfig.sessionCookieName, { ...appConfig.sessionCookieOptions });
-			return { clientId };
+			return page;
 		} else {
 			// If the session is valid, there's no need for them to sign in again
-			return { clientId, session: { username: session.username }, accessToken };
+			return { ...page, session: { username: session.username }, accessToken };
 		}
-	} else return { clientId };
+	} else return page;
 };
 
 /** @type {import('./$types').Actions} */

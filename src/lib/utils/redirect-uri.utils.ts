@@ -42,6 +42,18 @@ export function getRedirectOrigin(uri: string): string | undefined {
 	return `${url.protocol}//${url.host}`;
 }
 
+/**
+ * Returns the address the user is sent to. It is built from the allowlist instead of the request.
+ * Only the subdomain of a wildcard address is taken from the request.
+ */
+export function getRedirectTarget(allowedUri: string, requestedUri: string): string {
+	const { hostname } = new URL(allowedUri);
+	if (!hostname.startsWith('*.')) return allowedUri;
+
+	const [subdomain] = new URL(requestedUri).hostname.split('.');
+	return allowedUri.replace('*', subdomain);
+}
+
 export function isAllowedRedirectUri(allowedUri: string, requestedUri: string): boolean {
 	const allowed = safeParseUrl(allowedUri);
 	// `searchParams.get()` has already decoded this value, and the client redirects to it as is.

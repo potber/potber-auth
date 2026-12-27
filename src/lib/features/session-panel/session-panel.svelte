@@ -11,12 +11,15 @@
 	/** @type {string }*/
 	export let accessToken;
 
+	/** @type {string} */
+	export let redirectUri;
+
 	$: redirecting = false;
 	$: signOutIsBusy = false;
 
 	export function continueWithSession() {
 		redirecting = true;
-		redirect(accessToken, 1000);
+		redirect(redirectUri, accessToken, 1000);
 	}
 
 	export async function signOut() {
