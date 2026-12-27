@@ -41,7 +41,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 ### Added
 
 - Added support for preview deployments of `potber-client`.
-- Added `potdroid` as a client.
 
 ## [1.6.0] - 2026-03-08
 
