@@ -10,6 +10,7 @@ import {
 } from '#lib/utils/redirect-uri.utils.ts';
 import { getSession } from '#lib/utils/server.utils.ts';
 import { error, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 import { log } from '#lib/logging/index.ts';
 
 const LOGIN_FAILURE_REASONS: Record<number, string> = {
@@ -32,8 +33,7 @@ function rejectRequest(reason: string, message: string, fields?: Record<string, 
 	error(400, message);
 }
 
-/** @type {import('./$types').PageServerLoad} */
-export const load = async ({ cookies, url, setHeaders }) => {
+export const load: PageServerLoad = async ({ cookies, url, setHeaders }) => {
 	// The page may contain an access token
 	setHeaders({ 'cache-control': 'no-store' });
 
@@ -97,8 +97,7 @@ export const load = async ({ cookies, url, setHeaders }) => {
 	return { ...page, session: { username: session.username }, accessToken };
 };
 
-/** @type {import('./$types').Actions} */
-export const actions = {
+export const actions: Actions = {
 	login: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const username = data.get('username');
