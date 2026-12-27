@@ -81,17 +81,20 @@ export const load = async ({ cookies, url, setHeaders }) => {
 
 	// In case the user is currently signed in, we need to validate the session
 	const accessToken = cookies.get(appConfig.sessionCookieName);
-	if (accessToken) {
-		const session = await getSession(accessToken);
-		if (!session) {
-			// If the session is invalid, we terminate it
-			cookies.delete(appConfig.sessionCookieName, { ...appConfig.sessionCookieOptions });
-			return page;
-		} else {
-			// If the session is valid, there's no need for them to sign in again
-			return { ...page, session: { username: session.username }, accessToken };
-		}
-	} else return page;
+	if (!accessToken) return page;
+
+	const session = await getSession(accessToken).catch(() => {
+		// The session may still be valid, so we keep it. `fetchApi` has already logged the reason.
+		error(503, 'Die Anmeldung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.');
+	});
+	if (!session) {
+		// If the session is invalid, we terminate it
+		cookies.delete(appConfig.sessionCookieName, { ...appConfig.sessionCookieOptions });
+		return page;
+	}
+
+	// If the session is valid, there's no need for them to sign in again
+	return { ...page, session: { username: session.username }, accessToken };
 };
 
 /** @type {import('./$types').Actions} */

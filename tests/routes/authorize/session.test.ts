@@ -106,3 +106,18 @@ test('should use the registered address instead of the requested one', async ({ 
 	await login(page, authorizePath.replace(/redirect_uri=.*/, `redirect_uri=${requested}`));
 	await expectHandover(page);
 });
+
+for (const problem of ['server-error', 'connection-error']) {
+	test(`should keep the session if the API has a problem: ${problem}`, async ({
+		page,
+		context
+	}) => {
+		await context.addCookies([
+			{ name: cookieName, value: problem, domain: 'localhost', path: '/' }
+		]);
+		const response = await page.goto(authorizePath);
+		expect(response!.status()).toBe(503);
+		await expect(page.getByText('Die Anmeldung ist gerade nicht verfügbar.')).toBeVisible();
+		expect((await context.cookies()).map(({ name }) => name)).toContain(cookieName);
+	});
+}

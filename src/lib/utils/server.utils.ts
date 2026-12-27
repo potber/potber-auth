@@ -56,18 +56,15 @@ export async function fetchApi(
 
 /**
  * Uses the given `accessToken` to retrieve the corresponding session. Throws an exception
- * if the session is invalid.
+ * if potber-api cannot tell whether the session is valid.
  * @param accessToken The access token.
- * @returns The session object.
+ * @returns The session object or `null` if the session is invalid.
  */
 export async function getSession(accessToken: string): Promise<App.Session | null> {
 	const response = await fetchApi(appConfig.apiSessionEndpoint, {
 		accessToken
 	});
-	if (response.ok) {
-		const session: App.Session = await response.json();
-		return session;
-	} else {
-		return null;
-	}
+	if (response.status === 401) return null;
+	if (!response.ok) throw new Error(`Unable to check the session (status ${response.status}).`);
+	return response.json();
 }

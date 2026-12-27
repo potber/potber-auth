@@ -23,6 +23,8 @@ export const authHandlers = [
 
 	http.get('https://api.potber.de/auth/session', async ({ request }) => {
 		const accessToken = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
+		if (accessToken === 'server-error') return new HttpResponse('Bad Gateway', { status: 502 });
+		if (accessToken === 'connection-error') return HttpResponse.error();
 		const session = readAccessToken(accessToken);
 		if (!session) return new HttpResponse('Unauthorized', { status: 401 });
 		return HttpResponse.json(session);
