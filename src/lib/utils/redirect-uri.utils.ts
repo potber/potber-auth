@@ -35,6 +35,13 @@ function matchesWildcardHostname(hostname: string, wildcardSuffix: string): bool
 	return label.length > 0 && !label.includes('.');
 }
 
+/** Returns the part of the address that is safe to log, without credentials, path or query. */
+export function getRedirectOrigin(uri: string): string | undefined {
+	const url = safeParseUrl(uri);
+	if (!url) return undefined;
+	return `${url.protocol}//${url.host}`;
+}
+
 export function isAllowedRedirectUri(allowedUri: string, requestedUri: string): boolean {
 	const allowed = safeParseUrl(allowedUri);
 	// `searchParams.get()` has already decoded this value, and the client redirects to it as is.

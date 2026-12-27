@@ -59,9 +59,14 @@ test('should not log credentials, tokens or query parameters', async () => {
 	for (const secret of ['TestUser', 'TestPassword', 'test-cookie', 'test-signature', 'client_id']) {
 		expect(output).not.toContain(secret);
 	}
-	expect(getEntries()).toContainEqual(
+	const entries = getEntries();
+	expect(entries).toContainEqual(
 		expect.objectContaining({ level: 'info', path: '/authorize', status_code: 200 })
 	);
+	// The login with its two API requests, and the page view with one.
+	const ids = entries.map(({ request_id }) => request_id);
+	expect(ids.every(Boolean)).toBe(true);
+	expect(new Set(ids).size).toBe(2);
 });
 
 test('should log unknown pages without an error', async () => {
@@ -92,4 +97,41 @@ test('should not log health checks', async () => {
 	await fetch(`${origin}/about`);
 	await expect.poll(() => output).toContain('Request fulfilled');
 	expect(getEntries().map(({ path }) => path)).not.toContain('/healthz');
+});
+
+for (const [username, reason] of [
+	['WrongUser', 'unauthorized'],
+	['LockedUser', 'account_locked']
+]) {
+	test(`should log a failed login: ${reason}`, async ({ page }) => {
+		await startServer();
+		await page.goto(authorizeUrl);
+		await page.getByLabel('Username').fill(username);
+		await page.getByLabel('Passwort').fill('WrongPassword');
+		await page.getByRole('button', { name: 'Anmelden' }).click();
+		await expect.poll(() => output).toContain('Login failed');
+		expect(getEntries()).toContainEqual(
+			expect.objectContaining({ level: 'warn', message: 'Login failed.', client: 'potber', reason })
+		);
+		expect(output).not.toContain(username);
+		expect(output).not.toContain('WrongPassword');
+	});
+}
+
+test('should log why an authorization request has been rejected', async () => {
+	await startServer();
+	const redirectUri = encodeURIComponent('https://name:secret@example.com/private?token=secret');
+	await fetch(authorizeUrl.replace(/redirect_uri=.*/, `redirect_uri=${redirectUri}`));
+	await expect.poll(() => output).toContain('Request fulfilled');
+	expect(getEntries()).toContainEqual(
+		expect.objectContaining({
+			level: 'warn',
+			message: 'Authorization request rejected.',
+			client: 'potber',
+			reason: 'invalid_redirect_uri',
+			redirect_origin: 'https://example.com'
+		})
+	);
+	expect(output).not.toContain('secret');
+	expect(output).not.toContain('private');
 });

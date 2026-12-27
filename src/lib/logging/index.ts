@@ -1,7 +1,15 @@
-import { dev } from '$app/environment';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createRequestId } from '$lib/utils/misc.utils';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 type LogFields = Record<string, unknown>;
+
+const requestId = new AsyncLocalStorage<string>();
+
+/** Adds the same `request_id` to everything that is logged while `callback` is running. */
+export function withRequestId<T>(callback: () => T): T {
+	return requestId.run(createRequestId(), callback);
+}
 
 interface LogOptions {
 	context?: string;
@@ -38,9 +46,9 @@ export function log(message: string, options: LogOptions = {}) {
 		...fields,
 		...(error === undefined ? {} : getErrorFields(error)),
 		context,
-		environment: dev ? 'development' : 'production',
 		level,
 		message,
+		request_id: requestId.getStore(),
 		service: 'potber-auth',
 		timestamp: new Date().toISOString()
 	};

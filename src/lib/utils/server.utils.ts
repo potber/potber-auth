@@ -1,6 +1,5 @@
 import { appConfig } from '$lib/config/app.config';
 import { log } from '$lib/logging';
-import { createRequestId } from './misc.utils';
 
 /**
  * Triggers a `fetch` request to the API server.
@@ -19,14 +18,11 @@ export async function fetchApi(
 		'Content-Type': 'application/json'
 	};
 	if (options?.accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
-	const requestId = createRequestId();
 	const startedAt = Date.now();
 	const fields = {
 		method: request?.method ?? 'GET',
-		path: new URL(url).pathname,
-		request_id: requestId
+		path: new URL(url).pathname
 	};
-	log('Outgoing API request.', { context: 'Fetch', fields });
 
 	try {
 		const response = await fetch(url, { headers, ...request });
