@@ -1,7 +1,7 @@
-import { log, withRequestId } from '$lib/logging';
-import type { Handle, HandleServerError } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { log, withRequestId } from '#lib/logging/index.ts';
 
-// The Content-Security-Policy is part of svelte.config.js.
+// The Content-Security-Policy is part of vite.config.js.
 const SECURITY_HEADERS = {
 	'Referrer-Policy': 'strict-origin-when-cross-origin',
 	'Strict-Transport-Security': 'max-age=31536000',
@@ -32,9 +32,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	});
 };
 
-export const handleError: HandleServerError = ({ error, event, status }) => {
-	// Unknown pages end up here as well. They are covered by the response log.
-	if (status < 500) return;
+export const handleError: HandleServerError = ({ error, event, kind }) => {
+	// Expected errors, such as unknown pages, are covered by the response log.
+	if (kind !== 'unknown') return;
 
 	log('Unhandled request error.', {
 		context: 'Response',
@@ -42,7 +42,7 @@ export const handleError: HandleServerError = ({ error, event, status }) => {
 		fields: {
 			method: event.request.method,
 			path: event.url.pathname,
-			status_code: status
+			status_code: 500
 		},
 		level: 'error'
 	});

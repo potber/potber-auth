@@ -6,7 +6,7 @@ COPY package.json ./
 FROM base AS build
 COPY .npmrc package-lock.json ./
 RUN npm ci --ignore-scripts
-COPY svelte.config.js tsconfig.json vite.config.js ./
+COPY tsconfig.json vite.config.js ./
 COPY src ./src
 COPY static ./static
 RUN npm run build

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createRequestId } from '$lib/utils/misc.utils';
+import { createRequestId } from '#lib/utils/misc.utils.ts';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 type LogFields = Record<string, unknown>;

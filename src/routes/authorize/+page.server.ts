@@ -1,16 +1,16 @@
-import { appConfig } from '$lib/config/app.config';
-import { clients } from '$lib/config/clients.config';
-import { isAllowedLifetime } from '$lib/config/login.config';
-import { fetchApi } from '$lib/utils/server.utils.js';
-import { createExpiryDate } from '$lib/utils/misc.utils.js';
+import { appConfig } from '#lib/config/app.config.ts';
+import { clients } from '#lib/config/clients.config.ts';
+import { isAllowedLifetime } from '#lib/config/login.config.ts';
+import { fetchApi } from '#lib/utils/server.utils.ts';
+import { createExpiryDate } from '#lib/utils/misc.utils.ts';
 import {
 	getRedirectOrigin,
 	getRedirectTarget,
 	isAllowedRedirectUri
-} from '$lib/utils/redirect-uri.utils.js';
-import { getSession } from '$lib/utils/server.utils.js';
+} from '#lib/utils/redirect-uri.utils.ts';
+import { getSession } from '#lib/utils/server.utils.ts';
 import { error, fail } from '@sveltejs/kit';
-import { log } from '$lib/logging/index.js';
+import { log } from '#lib/logging/index.ts';
 
 const LOGIN_FAILURE_REASONS: Record<number, string> = {
 	// Usually wrong credentials, but also used if the forum session could not be created

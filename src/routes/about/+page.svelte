@@ -1,6 +1,6 @@
 <script>
-	import Button from '$lib/components/button/button.svelte';
-	import About from '$lib/features/about/about.svelte';
+	import Button from '#lib/components/button/button.svelte';
+	import About from '#lib/features/about/about.svelte';
 	import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 
 	import Fa from 'svelte-fa';

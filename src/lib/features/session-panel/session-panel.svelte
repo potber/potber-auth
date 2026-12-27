@@ -2,8 +2,8 @@
 	import Fa from 'svelte-fa';
 	import Button from '../../components/button/button.svelte';
 	import { faCheck, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
-	import { sleep } from '$lib/utils/misc.utils';
-	import { redirect } from '$lib/utils/client.utils';
+	import { sleep } from '#lib/utils/misc.utils.ts';
+	import { redirect } from '#lib/utils/client.utils.ts';
 
 	/** @type {Pick<App.Session, 'username'>} */
 	export let session;
