@@ -30,6 +30,13 @@ export default [
 	},
 	...compat.extends('eslint:recommended', 'plugin:svelte/recommended', 'prettier'),
 	{
+		rules: {
+			// The components still use Svelte 4 syntax, which Svelte 5 supports but reports as deprecated.
+			// `svelte-check` still reports other compiler warnings.
+			'svelte/valid-compile': ['error', { ignoreWarnings: true }]
+		}
+	},
+	{
 		languageOptions: {
 			globals: {
 				...globals.browser,

@@ -15,7 +15,7 @@
 	/** @type {Login.State} */
 	$: state = data.session && data.accessToken ? { status: 'active' } : { status: 'none' };
 
-	/** @type {App.Session | undefined} */
+	/** @type {Pick<App.Session, 'username'> | undefined} */
 	$: session = data.session;
 
 	/** @type {string } */
@@ -54,6 +54,7 @@
 					};
 				}}
 			>
+				<input type="hidden" name="client_id" value={data.clientId} />
 				<Input label="Username" type="text" name="username" required={true} />
 				<Input label="Passwort" type="password" name="password" required={true} />
 				<Select

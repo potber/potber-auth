@@ -1,11 +1,15 @@
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, passthrough } from 'msw';
+import { createAccessToken, readAccessToken } from '../fixtures/session.js';
 
 export const authHandlers = [
+	// Nothing listens on this port, so the connection is refused.
+	http.post('http://127.0.0.1:4999/auth/login', () => passthrough()),
+
 	http.post('https://api.potber.de/auth/login', async ({ request }) => {
-		const { username, password } = await request.json();
+		const { username, password, lifetime } = await request.json();
 		if (username === 'TestUser' && password === 'TestPassword') {
 			// The 'correct' username and password during tests is "TestUser" and "TestPassword"
-			return HttpResponse.json({ access_token: 'your-access-token' }, { status: 200 });
+			return HttpResponse.json({ access_token: createAccessToken(Number(lifetime)) });
 		} else if (username === 'LockedUser') {
 			// The 'locked' username during tests is "LockedUser"
 			return new HttpResponse('Forbidden', { status: 403 });
@@ -15,11 +19,9 @@ export const authHandlers = [
 	}),
 
 	http.get('https://api.potber.de/auth/session', async ({ request }) => {
-		const authorizationHeader = request.headers.get('Authorization');
-		if (authorizationHeader === 'Bearer your-access-token') {
-			return new HttpResponse(JSON.stringify({ username: 'TestUser', exp: 1234 }), { status: 200 });
-		} else {
-			return new HttpResponse('Unauthorized', { status: 401 });
-		}
+		const accessToken = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
+		const session = readAccessToken(accessToken);
+		if (!session) return new HttpResponse('Unauthorized', { status: 401 });
+		return HttpResponse.json(session);
 	})
 ];

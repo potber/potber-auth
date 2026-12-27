@@ -6,7 +6,7 @@ export const lifetimeOptions = [
 	},
 	{
 		label: 'Ein Monat',
-		value: 604800
+		value: 2592000
 	},
 	{
 		label: 'Ein Tag',
