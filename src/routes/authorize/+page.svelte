@@ -1,13 +1,13 @@
 <script>
-	import Button from '$lib/components/button/button.svelte';
-	import Input from '$lib/components/input/input.svelte';
+	import Button from '#lib/components/button/button.svelte';
+	import Input from '#lib/components/input/input.svelte';
 	import Fa from 'svelte-fa';
 	import { faRightToBracket, faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 	import { enhance } from '$app/forms';
-	import SessionPanel from '$lib/features/session-panel/session-panel.svelte';
-	import { redirect } from '$lib/utils/client.utils';
-	import Select from '$lib/components/select/select.svelte';
-	import { defaultLifetimeOption, lifetimeOptions } from '$lib/config/login.config';
+	import SessionPanel from '#lib/features/session-panel/session-panel.svelte';
+	import { redirect } from '#lib/utils/client.utils.ts';
+	import Select from '#lib/components/select/select.svelte';
+	import { defaultLifetimeOption, lifetimeOptions } from '#lib/config/login.config.ts';
 
 	/** @type {import('./$types').PageData} */
 	export let data;

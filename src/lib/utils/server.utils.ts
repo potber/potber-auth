@@ -1,5 +1,5 @@
-import { appConfig } from '$lib/config/app.config';
-import { log } from '$lib/logging';
+import { appConfig } from '#lib/config/app.config.ts';
+import { log } from '#lib/logging/index.ts';
 
 /**
  * Triggers a `fetch` request to the API server.

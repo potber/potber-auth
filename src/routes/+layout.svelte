@@ -1,5 +1,5 @@
 <script>
-	import '$lib/styles/global.css';
+	import '#lib/styles/global.css';
 	import { fade } from 'svelte/transition';
 </script>
 

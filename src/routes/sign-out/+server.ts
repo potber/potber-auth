@@ -1,5 +1,4 @@
-import { appConfig } from '$lib/config/app.config.js';
-import { json } from '@sveltejs/kit';
+import { appConfig } from '#lib/config/app.config.ts';
 
 /**
  * Terminates the current session if there is one.
@@ -7,5 +6,5 @@ import { json } from '@sveltejs/kit';
  * */
 export function POST({ cookies }) {
 	cookies.delete(appConfig.sessionCookieName, { ...appConfig.sessionCookieOptions });
-	return json(undefined, { status: 200 });
+	return new Response();
 }
