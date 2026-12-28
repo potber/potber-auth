@@ -12,15 +12,6 @@ declare global {
 			id: string;
 			allowedRedirectUris: string[];
 		}
-
-		interface Session {
-			userId: string;
-			username: string;
-			avatarUrl: string;
-			cookie: string;
-			iat: number;
-			exp: number;
-		}
 	}
 
 	namespace Login {
