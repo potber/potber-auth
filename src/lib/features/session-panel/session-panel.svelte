@@ -1,28 +1,27 @@
-<script>
+<script lang="ts">
 	import Fa from 'svelte-fa';
 	import Button from '../../components/button/button.svelte';
 	import { faCheck, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 	import { sleep } from '#lib/utils/misc.utils.ts';
 	import { redirect } from '#lib/utils/client.utils.ts';
 
-	/** @type {Pick<App.Session, 'username'>} */
-	export let session;
+	interface Props {
+		session: { username: string };
+		accessToken: string;
+		redirectUri: string;
+	}
 
-	/** @type {string }*/
-	export let accessToken;
+	let { session, accessToken, redirectUri }: Props = $props();
 
-	/** @type {string} */
-	export let redirectUri;
+	let redirecting = $state(false);
+	let signOutIsBusy = $state(false);
 
-	let redirecting = false;
-	let signOutIsBusy = false;
-
-	export function continueWithSession() {
+	function continueWithSession() {
 		redirecting = true;
 		redirect(redirectUri, accessToken, 1000);
 	}
 
-	export async function signOut() {
+	async function signOut() {
 		signOutIsBusy = true;
 		await fetch('/sign-out', { method: 'POST' });
 		await sleep(1000);
@@ -36,13 +35,13 @@
 <Button
 	variant="primary"
 	text={redirecting ? 'Du wirst weitergeleitet...' : 'Fortfahren'}
-	onClick={continueWithSession}
+	onclick={continueWithSession}
 	busy={redirecting}
 >
-	<Fa slot="icon" icon={faCheck} />
+	{#snippet icon()}<Fa icon={faCheck} />{/snippet}
 </Button>
-<Button variant="primary" text="Abmelden" onClick={signOut} busy={signOutIsBusy}>
-	<Fa slot="icon" icon={faRightFromBracket} />
+<Button variant="primary" text="Abmelden" onclick={signOut} busy={signOutIsBusy}>
+	{#snippet icon()}<Fa icon={faRightFromBracket} />{/snippet}
 </Button>
 
 <style>

@@ -1,7 +1,12 @@
-<script>
-	/** @type {string} */
-	export let label;
-	const componentId = crypto.randomUUID();
+<script lang="ts">
+	import type { HTMLInputAttributes } from 'svelte/elements';
+
+	interface Props extends HTMLInputAttributes {
+		label: string;
+	}
+
+	let { label, ...attributes }: Props = $props();
+	const componentId = $props.id();
 </script>
 
 <div class="container">
@@ -10,7 +15,7 @@
 		placeholder=" "
 		aria-placeholder={label}
 		title={label}
-		{...$$restProps}
+		{...attributes}
 	/>
 	<label for={`${componentId}-input`}>{label}</label>
 </div>

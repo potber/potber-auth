@@ -1,41 +1,24 @@
-<script>
+<script lang="ts">
 	import Fa from 'svelte-fa';
 	import { faCircleNotch } from '@fortawesome/free-solid-svg-icons';
+	import type { Snippet } from 'svelte';
+	import type { HTMLButtonAttributes } from 'svelte/elements';
 
-	/**
-	 * @type {'primary' | 'primary-transparent' | 'secondary'}
-	 */
-	export let variant;
+	interface Props extends HTMLButtonAttributes {
+		variant: 'primary' | 'primary-transparent' | 'secondary';
+		text: string;
+		busy?: boolean;
+		icon?: Snippet;
+	}
 
-	/**
-	 * @type {boolean}
-	 */
-	export let busy = false;
-
-	/**
-	 * @type {string}
-	 */
-	export let text;
-
-	/**
-	 * @type {(() => void) | undefined}
-	 */
-	export let onClick = undefined;
+	let { variant, text, busy = false, icon, ...attributes }: Props = $props();
 </script>
 
-<button
-	title={text}
-	class={`variant-${variant}`}
-	disabled={busy}
-	on:click={() => {
-		if (onClick) onClick();
-	}}
-	{...$$restProps}
->
+<button title={text} class={`variant-${variant}`} disabled={busy} {...attributes}>
 	{#if busy}
 		<Fa icon={faCircleNotch} spin={true} />
 	{:else}
-		<slot name="icon" />
+		{@render icon?.()}
 	{/if}
 	<p>{text}</p>
 </button>
