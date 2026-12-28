@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.0] - 2026-12-28
+
+### Changed
+
+- Upgraded to SvelteKit 3 and Vite 8. This fixes the remaining known vulnerabilities.
+- Failed logins respond with status 401 or 403 instead of 200.
+
+### Chores
+
+- Upgraded TypeScript, ESLint and the other development tools to their latest versions.
+
 ## [1.8.1] - 2026-12-27
 
 ### Fixed
