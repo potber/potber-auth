@@ -24,6 +24,13 @@ const cases: [reason: string, allowed: string, requested: string, expected: bool
 	['malformed encoding', exact, '%', false],
 	['one subdomain for a wildcard', wildcard, 'https://pr-1.preview.potber.de/auth/callback', true],
 	['nested subdomains', wildcard, 'https://a.b.preview.potber.de/auth/callback', false],
+	[
+		'a subdomain with special characters',
+		wildcard,
+		'https://$`.preview.potber.de/auth/callback',
+		false
+	],
+	['a wildcard as the subdomain', wildcard, 'https://*.preview.potber.de/auth/callback', false],
 	['no subdomain for a wildcard', wildcard, 'https://preview.potber.de/auth/callback', false],
 	['a wildcard on another host', wildcard, 'https://pr-1.example.com/auth/callback', false],
 	['a similar wildcard host', wildcard, 'https://pr-1preview.potber.de/auth/callback', false],
@@ -46,6 +53,12 @@ for (const [reason, allowed, requested, expected] of [
 		wildcard,
 		'https://user@pr-1.preview.potber.de/auth/callback',
 		'https://pr-1.preview.potber.de/auth/callback'
+	],
+	[
+		'the registered domain if the subdomain contains special characters',
+		wildcard,
+		'https://a$`b.preview.potber.de/auth/callback',
+		'https://a$`b.preview.potber.de/auth/callback'
 	],
 	[
 		'the registered domain of a wildcard in any case',
