@@ -44,8 +44,7 @@
 					return async ({ result }) => {
 						if (result.type === 'success' && result.data) {
 							state = { status: 'success', code: 200 };
-							// @ts-ignore
-							accessToken = result.data.accessToken;
+							accessToken = String(result.data.accessToken);
 							continueWithLogin();
 						} else {
 							state = { status: 'failed', code: result.status };
@@ -85,7 +84,7 @@
 	</div>
 
 	<a href="/about">
-		<Fa slot="icon" icon={faInfoCircle} />
+		<Fa icon={faInfoCircle} />
 		Mehr Informationen
 	</a>
 </div>

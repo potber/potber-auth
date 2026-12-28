@@ -8,7 +8,7 @@
 	export let defaultOption = undefined;
 	/** @type {string} */
 	export let label;
-	/** @type {((value: any) => void) | undefined}*/
+	/** @type {((value: string) => void) | undefined}*/
 	export let onSelect = undefined;
 	const componentId = crypto.randomUUID();
 </script>

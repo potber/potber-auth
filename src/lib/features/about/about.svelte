@@ -27,7 +27,7 @@
 	<br />
 
 	<a class="button-link" href="https://github.com/potber/potber-auth" target="_blank">
-		<Fa slot="icon" icon={faGithub} />
+		<Fa icon={faGithub} />
 		GitHub
 	</a>
 </p>

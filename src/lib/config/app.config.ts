@@ -14,6 +14,6 @@ export const appConfig = {
 	sessionCookieName: `potber-auth-session`,
 	sessionCookieOptions: {
 		path: '/',
-		sameSite: 'strict' as 'strict'
+		sameSite: 'strict' as const
 	}
 };
