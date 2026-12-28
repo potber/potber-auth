@@ -4,6 +4,9 @@ on:
   pull_request:
     types: [opened, reopened, edited, synchronize]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     uses: potber/.github/.github/workflows/npm_lint.yml@v2
@@ -14,8 +17,6 @@ jobs:
   # Duplicated and dead code. The limit for complexity is part of the lint job.
   quality:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,8 +33,6 @@ jobs:
   # merging, when staging gets deployed.
   image:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - name: Build image

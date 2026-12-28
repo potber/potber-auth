@@ -32,7 +32,8 @@ function matchesWildcardHostname(hostname: string, wildcardSuffix: string): bool
 		normalizedHostname.length - normalizedSuffix.length - 1
 	);
 
-	return label.length > 0 && !label.includes('.');
+	// URLs allow more characters in a hostname than real domains, for example `$`
+	return /^[a-z0-9-]+$/.test(label);
 }
 
 /** Returns the part of the address that is safe to log, without credentials, path or query. */
@@ -47,11 +48,12 @@ export function getRedirectOrigin(uri: string): string | undefined {
  * Only the subdomain of a wildcard address is taken from the request.
  */
 export function getRedirectTarget(allowedUri: string, requestedUri: string): string {
-	const { hostname } = new URL(allowedUri);
-	if (!hostname.startsWith('*.')) return allowedUri;
+	const target = new URL(allowedUri);
+	if (!target.hostname.startsWith('*.')) return allowedUri;
 
 	const [subdomain] = new URL(requestedUri).hostname.split('.');
-	return allowedUri.replace('*', subdomain);
+	target.hostname = `${subdomain}${target.hostname.slice(1)}`;
+	return target.href;
 }
 
 export function isAllowedRedirectUri(allowedUri: string, requestedUri: string): boolean {
