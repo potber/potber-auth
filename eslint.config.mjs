@@ -3,10 +3,12 @@ import prettier from 'eslint-config-prettier';
 import svelte from 'eslint-plugin-svelte';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
+import ts from 'typescript-eslint';
 
 export default defineConfig([
 	globalIgnores(['build', '.svelte-kit', 'playwright-report', 'test-results']),
 	js.configs.recommended,
+	ts.configs.recommended,
 	svelte.configs.recommended,
 	prettier,
 	svelte.configs.prettier,
@@ -21,5 +23,14 @@ export default defineConfig([
 			// Only needed for apps that are not served from the root of their domain
 			'svelte/no-navigation-without-resolve': 'off'
 		}
+	},
+	{
+		// The type check already finds unknown names, and it also knows the names of types
+		files: ['**/*.ts'],
+		rules: { 'no-undef': 'off' }
+	},
+	{
+		files: ['**/*.svelte'],
+		languageOptions: { parserOptions: { parser: ts.parser } }
 	}
 ]);

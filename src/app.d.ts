@@ -33,7 +33,7 @@ declare global {
 	namespace Select {
 		interface Option {
 			label: string;
-			value: any;
+			value: string | number;
 		}
 	}
 }

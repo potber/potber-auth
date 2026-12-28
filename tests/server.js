@@ -1,15 +1,12 @@
-import { handler } from '../build/handler.js';
-import express from 'express';
+import { createServer } from 'node:http';
 import { server } from './msw/index.js';
 
-const app = express();
+// Requests that are not mocked must never reach a real server
+server.listen({ onUnhandledFrame: 'error' });
 
-// Start MSW
-server.listen({ onUnhandledRequest: 'error' });
-
-// let SvelteKit handle everything else, including serving prerendered pages and static assets
-app.use(handler);
+// Loaded this way because the file only exists after a build
+const { handler } = await import(new URL('../build/handler.js', import.meta.url).href);
 
 const port = Number(process.env.TEST_PORT ?? 4173);
-app.listen(port);
+createServer(handler).listen(port);
 console.log(`Test Server is listening on port ${port}.`);

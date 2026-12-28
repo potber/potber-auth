@@ -6,7 +6,9 @@ export const authHandlers = [
 	http.post('http://127.0.0.1:4999/auth/login', () => passthrough()),
 
 	http.post('https://api.potber.de/auth/login', async ({ request }) => {
-		const { username, password, lifetime } = await request.json();
+		const { username, password, lifetime } = /** @type {Record<string, string>} */ (
+			await request.json()
+		);
 		if (username === 'TestUser' && password === 'TestPassword') {
 			// The 'correct' username and password during tests is "TestUser" and "TestPassword"
 			return HttpResponse.json({ access_token: createAccessToken(Number(lifetime)) });

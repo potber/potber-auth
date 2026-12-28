@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { expect, test } from '@playwright/test';
 import { createAccessToken } from './msw/fixtures/session.js';
 
@@ -151,4 +152,21 @@ test('should log why an authorization request has been rejected', async () => {
 	);
 	expect(output).not.toContain('secret');
 	expect(output).not.toContain('private');
+});
+
+test('should never reach a server that is not mocked', async () => {
+	let requests = 0;
+	const realServer = createServer((_, response) => {
+		requests++;
+		response.end();
+	});
+	await once(realServer.listen(0, '127.0.0.1'), 'listening');
+	const address = realServer.address();
+	if (!address || typeof address === 'string') throw new Error('Unexpected address');
+
+	await startServer({ VITE_API_URL: `http://127.0.0.1:${address.port}` });
+	await login('TestUser', 'TestPassword');
+	await expect.poll(() => output).toContain('Request fulfilled');
+	realServer.close();
+	expect(requests).toBe(0);
 });
