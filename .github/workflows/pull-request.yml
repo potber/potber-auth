@@ -11,6 +11,23 @@ jobs:
   test:
     uses: potber/.github/.github/workflows/npm_test-playwright.yml@v2
 
+  # Duplicated and dead code. The limit for complexity is part of the lint job.
+  quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Duplication
+        run: npm run duplication
+      - name: Dead code
+        run: npm run dead-code
+
   # Builds the image and starts it. The image is otherwise only built after
   # merging, when staging gets deployed.
   image:

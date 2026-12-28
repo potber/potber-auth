@@ -20,6 +20,7 @@ export default defineConfig([
 			}
 		},
 		rules: {
+			complexity: ['error', 10],
 			// Only needed for apps that are not served from the root of their domain
 			'svelte/no-navigation-without-resolve': 'off'
 		}
