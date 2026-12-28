@@ -18,7 +18,7 @@
 		"lint": "prettier --check . && eslint . && npm run types",
 		"format": "prettier --write .",
 		"duplication": "jscpd src",
-		"dead-code": "knip",
+		"dead-code": "svelte-kit sync && knip",
 		"prepare": "husky",
 		"types": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json"
 	},
