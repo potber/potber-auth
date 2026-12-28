@@ -5,7 +5,7 @@
 	import { sleep } from '#lib/utils/misc.utils.ts';
 	import { redirect } from '#lib/utils/client.utils.ts';
 
-	/** @type {{ username: string }} */
+	/** @type {Pick<App.Session, 'username'>} */
 	export let session;
 
 	/** @type {string }*/

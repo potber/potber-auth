@@ -12,6 +12,12 @@ declare global {
 			id: string;
 			allowedRedirectUris: string[];
 		}
+
+		/** The part of the session that potber-auth uses, see `sessionSchema`. */
+		interface Session {
+			username: string;
+			exp: number;
+		}
 	}
 
 	namespace Login {

@@ -11,5 +11,3 @@ export const sessionSchema = v.object({
 	username: v.fallback(v.string(), ''),
 	exp: v.pipe(v.number(), v.integer(), v.minValue(1))
 });
-
-export type Session = v.InferOutput<typeof sessionSchema>;

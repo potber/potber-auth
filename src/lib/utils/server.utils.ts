@@ -1,6 +1,6 @@
 import { appConfig } from '#lib/config/app.config.ts';
 import { log } from '#lib/logging/index.ts';
-import { sessionSchema, type Session } from '#lib/schemas/api.schemas.ts';
+import { sessionSchema } from '#lib/schemas/api.schemas.ts';
 import * as v from 'valibot';
 
 /**
@@ -80,7 +80,7 @@ export async function parseResponse<Schema extends v.GenericSchema>(
  * @param accessToken The access token.
  * @returns The session object or `null` if the session is invalid.
  */
-export async function getSession(accessToken: string): Promise<Session | null> {
+export async function getSession(accessToken: string): Promise<App.Session | null> {
 	const response = await fetchApi(appConfig.apiSessionEndpoint, {
 		accessToken
 	});
