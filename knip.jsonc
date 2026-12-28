@@ -1,0 +1,7 @@
+{
+	"$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+	// Loaded by SvelteKit
+	"entry": ["src/env.ts"],
+	// Used by `svelte-check --tsgo`
+	"ignoreDependencies": ["@typescript/native"]
+}

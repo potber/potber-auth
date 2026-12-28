@@ -1,0 +1,6 @@
+{
+	"threshold": 2,
+	"minTokens": 50,
+	"reporters": ["consoleFull"],
+	"gitignore": true
+}

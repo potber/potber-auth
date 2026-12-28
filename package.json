@@ -15,8 +15,12 @@
 		"serve-tests": "vite build --mode test && ORIGIN=http://localhost:4173 node tests/server.js",
 		"test": "npm run test:ui",
 		"test:ui": "playwright test",
-		"lint": "prettier --check . && eslint . && svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json",
-		"format": "prettier --write ."
+		"lint": "prettier --check . && eslint . && npm run types",
+		"format": "prettier --write .",
+		"duplication": "jscpd src",
+		"dead-code": "svelte-kit sync && knip",
+		"prepare": "husky",
+		"types": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -33,6 +37,10 @@
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.1",
+		"husky": "^9.1.7",
+		"jscpd": "^5.4.4",
+		"knip": "^6.59.0",
+		"lint-staged": "^17.7.1",
 		"msw": "^3.0.13",
 		"prettier": "^3.8.1",
 		"prettier-plugin-svelte": "^4.2.0",
@@ -46,5 +54,12 @@
 	"type": "module",
 	"imports": {
 		"#lib/*": "./src/lib/*"
+	},
+	"lint-staged": {
+		"*.{ts,js,mjs,svelte}": [
+			"eslint --fix",
+			"prettier --write"
+		],
+		"*.{css,html,json,md,yml}": "prettier --write"
 	}
 }
