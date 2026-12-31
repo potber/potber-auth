@@ -20,7 +20,7 @@ potber-auth has no database. potber-api (`github.com/potber/potber-api`) creates
 | Some tests                                          | `npx playwright test session`              |
 | Duplicated code, dead code                          | `npm run duplication`, `npm run dead-code` |
 
-`main` only accepts PRs with passing `lint`, `test`, `quality`, `image` and `analyze` checks. Open every PR directly against `main`: PRs are squashed, so a PR based on another branch does not reach `main`.
+`main` only accepts PRs that are up to date with it and have passing `lint`, `test`, `quality`, `image` and `analyze` checks. Open every PR directly against `main`: PRs are squashed, so a PR based on another branch does not reach `main`.
 
 ## Security rules
 
