@@ -27,7 +27,7 @@ export default defineConfig([
 	},
 	{
 		// The type check already finds unknown names, and it also knows the names of types
-		files: ['**/*.ts'],
+		files: ['**/*.ts', '**/*.svelte'],
 		rules: { 'no-undef': 'off' }
 	},
 	{

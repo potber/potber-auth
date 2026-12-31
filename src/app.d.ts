@@ -22,7 +22,7 @@ declare global {
 
 	namespace Login {
 		type State = {
-			status: 'active' | 'pending' | 'success' | 'failed' | 'none';
+			status: 'pending' | 'success' | 'failed' | 'none';
 			code?: number;
 		};
 	}

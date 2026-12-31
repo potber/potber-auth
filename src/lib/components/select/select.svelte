@@ -1,26 +1,20 @@
-<script>
+<script lang="ts">
 	import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
+	import type { HTMLSelectAttributes } from 'svelte/elements';
 
-	/** @type {Select.Option[]} */
-	export let options;
-	/** @type {Select.Option | undefined} */
-	export let defaultOption = undefined;
-	/** @type {string} */
-	export let label;
-	/** @type {((value: string) => void) | undefined}*/
-	export let onSelect = undefined;
-	const componentId = crypto.randomUUID();
+	interface Props extends HTMLSelectAttributes {
+		label: string;
+		options: Select.Option[];
+		defaultOption?: Select.Option;
+	}
+
+	let { label, options, defaultOption, ...attributes }: Props = $props();
+	const componentId = $props.id();
 </script>
 
 <div class="container">
-	<select
-		id={`${componentId}-select`}
-		on:change={(event) => {
-			if (onSelect) onSelect(event.currentTarget.value);
-		}}
-		{...$$restProps}
-	>
+	<select id={`${componentId}-select`} {...attributes}>
 		{#each options as option (option.value)}
 			<option value={option.value} selected={defaultOption === option}>
 				{option.label}

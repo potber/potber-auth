@@ -20,7 +20,7 @@
 		"duplication": "jscpd src",
 		"dead-code": "svelte-kit sync && knip",
 		"prepare": "husky",
-		"types": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json"
+		"types": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json --fail-on-warnings"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

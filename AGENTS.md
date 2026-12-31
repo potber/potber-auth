@@ -39,7 +39,6 @@ The access token gives full access to a user's forum session. Treat every change
 - **The session cookie is `SameSite=Strict`.** Users coming from another domain, such as mods-mpe.de, therefore have to sign in again. This is intended.
 - **Two TypeScript versions are installed.** `typescript` (6) is for ESLint, because `typescript-eslint` does not support 7 yet. `@typescript/native` (7) is for `svelte-check`.
 - **`@types/node` follows the Node version** in `.nvmrc` and the `Dockerfile`. Upgrade all three together.
-- **Components use Svelte 4 syntax** (`export let`, slots). `svelte-check` reports this as warnings.
 - **In PRs, CodeQL only reports problems in changed lines.** The full result appears on `main`.
 
 ## Testing

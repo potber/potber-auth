@@ -1,6 +1,9 @@
-<script>
+<script lang="ts">
 	import '#lib/styles/global.css';
 	import { fade } from 'svelte/transition';
+	import type { LayoutProps } from './$types';
+
+	let { children }: LayoutProps = $props();
 </script>
 
 <svelte:head>
@@ -12,7 +15,7 @@
 		<h1>potber</h1>
 		<h2>AUTH</h2>
 	</div>
-	<slot />
+	{@render children()}
 </main>
 
 <style>

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import Button from '#lib/components/button/button.svelte';
 	import Input from '#lib/components/input/input.svelte';
 	import Fa from 'svelte-fa';
@@ -8,25 +8,18 @@
 	import { redirect } from '#lib/utils/client.utils.ts';
 	import Select from '#lib/components/select/select.svelte';
 	import { defaultLifetimeOption, lifetimeOptions } from '#lib/config/login.config.ts';
+	import type { PageProps } from './$types';
 
-	/** @type {import('./$types').PageData} */
-	export let data;
+	let { data }: PageProps = $props();
 
-	/** @type {Login.State} */
-	let state = data.session && data.accessToken ? { status: 'active' } : { status: 'none' };
+	/** The progress of the login form. */
+	let login: Login.State = $state({ status: 'none' });
 
-	/** @type {string } */
-	let accessToken = data.accessToken ?? '';
-
-	/** @type {boolean} */
-	$: submitIsBusy = state.status === 'success' || state.status === 'pending';
-
-	export function continueWithLogin() {
-		redirect(data.redirectUri, accessToken, 1000);
-	}
+	const isSignedIn = $derived(Boolean(data.session && data.accessToken));
+	const isBusy = $derived(login.status === 'success' || login.status === 'pending');
 </script>
 
-<span class={`backdrop ${state.status}`}></span>
+<span class={`backdrop ${isSignedIn ? 'active' : login.status}`}></span>
 <div class="login-container">
 	<div class="upper-section">
 		{#if data.session && data.accessToken}
@@ -39,18 +32,17 @@
 			<form
 				method="POST"
 				action="?/login"
-				use:enhance={() => {
-					state = { status: 'pending' };
+				{@attach enhance(() => {
+					login = { status: 'pending' };
 					return async ({ result }) => {
 						if (result.type === 'success' && result.data) {
-							state = { status: 'success', code: 200 };
-							accessToken = String(result.data.accessToken);
-							continueWithLogin();
+							login = { status: 'success', code: 200 };
+							redirect(data.redirectUri, String(result.data.accessToken), 1000);
 						} else {
-							state = { status: 'failed', code: result.status };
+							login = { status: 'failed', code: result.status };
 						}
 					};
-				}}
+				})}
 			>
 				<input type="hidden" name="client_id" value={data.clientId} />
 				<Input label="Username" type="text" name="username" required={true} />
@@ -64,17 +56,17 @@
 				<Button
 					variant="primary"
 					type="submit"
-					text={state.status === 'success' ? 'Du wirst gleich weitergeleitet...' : 'Anmelden'}
-					busy={submitIsBusy}
+					text={login.status === 'success' ? 'Du wirst gleich weitergeleitet...' : 'Anmelden'}
+					busy={isBusy}
 				>
-					<Fa slot="icon" icon={faRightToBracket} />
+					{#snippet icon()}<Fa icon={faRightToBracket} />{/snippet}
 				</Button>
 				<p class="info-text">
-					{#if state.status === 'failed'}
-						{#if state.code === 403}
+					{#if login.status === 'failed'}
+						{#if login.code === 403}
 							Dein Account ist permanent gesperrt. Permanent gesperrte Accounts können sich bei
 							potber-auth nicht anmelden.
-						{:else if state.code === 503}
+						{:else if login.code === 503}
 							Die Anmeldung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.
 						{:else}
 							Das hat leider nicht geklappt. Versuche es nochmal.
