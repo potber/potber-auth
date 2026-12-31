@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../coverage/fixture.js';
 import { getRedirectTarget, isAllowedRedirectUri } from '../../src/lib/utils/redirect-uri.utils';
 
 const exact = 'https://potber.de/auth/callback';

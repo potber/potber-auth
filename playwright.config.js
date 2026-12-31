@@ -4,7 +4,8 @@ import { devices } from '@playwright/test';
 const config = {
 	webServer: {
 		command: 'npm run serve-tests',
-		port: 4173
+		port: 4173,
+		gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 }
 	},
 	projects: [
 		// { name: 'setup', testMatch: 'tests/setup.ts' },

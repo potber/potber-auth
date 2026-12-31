@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './coverage/fixture.js';
 import { createAccessToken } from './msw/fixtures/session.js';
 
 // Every parallel worker needs its own port.

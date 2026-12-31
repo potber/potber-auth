@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '../../coverage/fixture.js';
 import { createAccessToken, readAccessToken } from '../../msw/fixtures/session.js';
 
 const redirectUri = 'https://potber.de/auth/callback';
@@ -54,7 +54,9 @@ test('should store the session in a protected cookie', async ({ page, context })
 		httpOnly: true,
 		sameSite: 'Strict'
 	});
-	expect(Math.floor(cookie!.expires)).toBe(readAccessToken(cookie!.value).exp);
+	// The browser adjusts the expiry by fractions of a second
+	const { exp } = readAccessToken(cookie!.value);
+	expect(Math.abs(cookie!.expires - exp)).toBeLessThan(2);
 });
 
 test('should continue with an existing session', async ({ page }) => {
