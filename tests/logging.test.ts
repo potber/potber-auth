@@ -98,7 +98,7 @@ test('should stop waiting for an API that does not respond', async ({ page }) =>
 	await page.getByLabel('Username').fill('SlowUser');
 	await page.getByLabel('Passwort').fill('TestPassword');
 	await page.getByRole('button', { name: 'Anmelden' }).click();
-	await expect(page.getByText('Das hat leider nicht geklappt. Versuche es nochmal.')).toBeVisible();
+	await expect(page.getByText('Die Anmeldung ist gerade nicht verfügbar.')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Anmelden' })).toBeEnabled();
 	expect(getEntries()).toContainEqual(
 		expect.objectContaining({
@@ -169,4 +169,38 @@ test('should never reach a server that is not mocked', async () => {
 	await expect.poll(() => output).toContain('Request fulfilled');
 	realServer.close();
 	expect(requests).toBe(0);
+});
+
+for (const [username, message] of [
+	['NoJson', 'potber-api sent a response that is not valid JSON.'],
+	['NoToken', 'potber-api sent an unexpected response (access_token).'],
+	['InvalidToken', 'potber-api sent an unexpected response (access_token).']
+]) {
+	test(`should explain an unexpected login response: ${username}`, async () => {
+		await startServer();
+		const response = await login(username, 'TestPassword');
+		expect(await response.json()).toMatchObject({ type: 'failure', status: 503 });
+		await expect.poll(() => output).toContain('Request fulfilled');
+		expect(getEntries()).toContainEqual(
+			expect.objectContaining({ level: 'error', error_message: message })
+		);
+		expect(output).not.toContain('secret');
+	});
+}
+
+test('should explain an unexpected session response', async () => {
+	await startServer();
+	const response = await fetch(authorizeUrl, {
+		headers: { cookie: 'potber-auth-session=no-session' }
+	});
+	expect(response.status).toBe(503);
+	expect(response.headers.has('set-cookie')).toBe(false);
+	await expect.poll(() => output).toContain('Request fulfilled');
+	expect(getEntries()).toContainEqual(
+		expect.objectContaining({
+			level: 'error',
+			error_message: 'potber-api sent an unexpected response (exp).'
+		})
+	);
+	expect(output).not.toContain('secret');
 });

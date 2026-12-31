@@ -66,6 +66,8 @@
 						{#if login.code === 403}
 							Dein Account ist permanent gesperrt. Permanent gesperrte Accounts können sich bei
 							potber-auth nicht anmelden.
+						{:else if state.code === 503}
+							Die Anmeldung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.
 						{:else}
 							Das hat leider nicht geklappt. Versuche es nochmal.
 						{/if}
