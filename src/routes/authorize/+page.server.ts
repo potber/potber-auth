@@ -1,23 +1,25 @@
 import { appConfig } from '#lib/config/app.config.ts';
 import { clients } from '#lib/config/clients.config.ts';
 import { isAllowedLifetime } from '#lib/config/login.config.ts';
-import { fetchApi } from '#lib/utils/server.utils.ts';
+import { loginSchema } from '#lib/schemas/api.schemas.ts';
+import { fetchApi, getSession, parseResponse } from '#lib/utils/server.utils.ts';
 import { createExpiryDate } from '#lib/utils/misc.utils.ts';
 import {
 	getRedirectOrigin,
 	getRedirectTarget,
 	isAllowedRedirectUri
 } from '#lib/utils/redirect-uri.utils.ts';
-import { getSession } from '#lib/utils/server.utils.ts';
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { log } from '#lib/logging/index.ts';
 
-const LOGIN_FAILURE_REASONS: Record<number, string> = {
+/** Translates the status of potber-api into the one of the login form. */
+function getLoginFailure(status: number) {
 	// Usually wrong credentials, but also used if the forum session could not be created
-	401: 'unauthorized',
-	403: 'account_locked'
-};
+	if (status === 401) return { status, reason: 'unauthorized' };
+	if (status === 403) return { status, reason: 'account_locked' };
+	return { status: 503, reason: 'api_error' };
+}
 
 function findClient(clientId: unknown) {
 	return clients.find(({ id }) => id === clientId);
@@ -83,8 +85,9 @@ export const load: PageServerLoad = async ({ cookies, url, setHeaders }) => {
 	const accessToken = cookies.get(appConfig.sessionCookieName);
 	if (!accessToken) return page;
 
-	const session = await getSession(accessToken).catch(() => {
-		// The session may still be valid, so we keep it. `fetchApi` has already logged the reason.
+	const session = await getSession(accessToken).catch((cause) => {
+		// The session may still be valid, so we keep it
+		log('Unable to check the session.', { context: 'Authorize', error: cause, level: 'error' });
 		error(503, 'Die Anmeldung ist gerade nicht verfügbar. Bitte versuche es später noch einmal.');
 	});
 	if (!session) {
@@ -106,34 +109,23 @@ export const actions: Actions = {
 
 		if (!username || !password || !isAllowedLifetime(lifetime)) return fail(400);
 
-		const response = await fetchApi(appConfig.apiLoginEndpoint, {
-			request: {
-				method: 'POST',
-				body: JSON.stringify({
-					username,
-					password,
-					lifetime
-				})
-			}
-		});
-		if (!response.ok) {
-			log('Login failed.', {
-				context: 'Login',
-				fields: {
-					client: findClient(data.get('client_id'))?.name,
-					reason: LOGIN_FAILURE_REASONS[response.status] ?? 'api_error'
-				},
-				level: 'warn'
-			});
-			if (response.status === 403) return fail(403);
-			else return fail(401);
-		}
-		const responseData = await response.json();
-		const { access_token } = responseData;
 		try {
+			const response = await fetchApi(appConfig.apiLoginEndpoint, {
+				request: { method: 'POST', body: JSON.stringify({ username, password, lifetime }) }
+			});
+			if (!response.ok) {
+				const { status, reason } = getLoginFailure(response.status);
+				log('Login failed.', {
+					context: 'Login',
+					fields: { client: findClient(data.get('client_id'))?.name, reason },
+					level: 'warn'
+				});
+				return fail(status);
+			}
+
+			const { access_token } = await parseResponse(response, loginSchema);
 			const session = await getSession(access_token);
-			if (!session) throw new Error("The session couldn't be retrieved.");
-			// Store the token in a cookie and return
+			if (!session) throw new Error('potber-api rejected the session it has just created.');
 			cookies.set(appConfig.sessionCookieName, access_token, {
 				...appConfig.sessionCookieOptions,
 				expires: createExpiryDate(session.exp)
@@ -145,7 +137,7 @@ export const actions: Actions = {
 				error,
 				level: 'error'
 			});
-			return fail(500);
+			return fail(503);
 		}
 	}
 };

@@ -13,12 +13,9 @@ declare global {
 			allowedRedirectUris: string[];
 		}
 
+		/** The part of the session that potber-auth uses, see `sessionSchema`. */
 		interface Session {
-			userId: string;
 			username: string;
-			avatarUrl: string;
-			cookie: string;
-			iat: number;
 			exp: number;
 		}
 	}
