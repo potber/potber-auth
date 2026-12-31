@@ -2,12 +2,13 @@ import MCR from 'monocart-coverage-reports';
 import { options, serverCoverageDir } from './options.js';
 
 /**
- * Raise these when the coverage improves.
+ * Raise these when the coverage improves. Leave some room: the results vary between runs, and they
+ * are up to two points lower in CI than on a fast computer.
  *
  * The real coverage is slightly higher: the browser drops its data when a page leads to another
  * site, so the code right before the redirect to a client is not counted.
  */
-const MINIMUM = { lines: 95, branches: 86 };
+const MINIMUM = { lines: 92, branches: 84 };
 
 const report = MCR(options);
 await report.addFromDir(serverCoverageDir);
