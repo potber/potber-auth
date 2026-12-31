@@ -104,3 +104,13 @@ for (const [reason, form] of [
 		expect(await response.json()).toMatchObject({ type: 'failure', status: 400 });
 	});
 }
+
+test('should not blame the password if the API has a problem', async ({ page }) => {
+	await page.goto(validRoutePath);
+	await page.getByLabel('Username').fill('ApiError');
+	await page.getByLabel('Passwort').fill('TestPassword');
+	const responsePromise = page.waitForResponse((res) => res.url().includes('authorize?/login'));
+	await page.getByRole('button', { name: 'Anmelden' }).click();
+	expect((await responsePromise).status()).toBe(503);
+	await expect(page.getByText('Die Anmeldung ist gerade nicht verfügbar.')).toBeVisible();
+});

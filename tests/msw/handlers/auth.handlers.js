@@ -15,6 +15,14 @@ export const authHandlers = [
 		} else if (username === 'SlowUser') {
 			// Never responds
 			await delay('infinite');
+		} else if (username === 'ApiError') {
+			return new HttpResponse('Bad Gateway', { status: 502 });
+		} else if (username === 'NoJson') {
+			return new HttpResponse('<html>secret</html>');
+		} else if (username === 'NoToken') {
+			return HttpResponse.json({ token: 'secret' });
+		} else if (username === 'InvalidToken') {
+			return HttpResponse.json({ access_token: 'secret&expires_in=1' });
 		} else if (username === 'LockedUser') {
 			// The 'locked' username during tests is "LockedUser"
 			return new HttpResponse('Forbidden', { status: 403 });
@@ -27,6 +35,8 @@ export const authHandlers = [
 		const accessToken = request.headers.get('Authorization')?.replace('Bearer ', '') ?? '';
 		if (accessToken === 'server-error') return new HttpResponse('Bad Gateway', { status: 502 });
 		if (accessToken === 'connection-error') return HttpResponse.error();
+		if (accessToken === 'no-session')
+			return HttpResponse.json({ username: 'secret', exp: 'secret' });
 		const session = readAccessToken(accessToken);
 		if (!session) return new HttpResponse('Unauthorized', { status: 401 });
 		return HttpResponse.json(session);
