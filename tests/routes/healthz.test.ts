@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../coverage/fixture.js';
 
 test('should report that the service is healthy', async ({ request }) => {
 	const response = await request.get('/healthz');

@@ -2,7 +2,9 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+	// The coverage report needs these. They are not part of the production build.
+	build: { sourcemap: mode === 'test' },
 	plugins: [
 		sveltekit({
 			adapter: adapter(),
@@ -24,4 +26,4 @@ export default defineConfig({
 			}
 		})
 	]
-});
+}));

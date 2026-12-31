@@ -47,6 +47,7 @@ The access token gives full access to a user's forum session. Treat every change
 - Tests run in a real browser against the production build. MSW answers in place of potber-api (`tests/msw`), and requests to any other server are blocked.
 - Follow a login through to the client's callback page, as in `tests/routes/authorize/session.test.ts`. A test that stops at the success message misses a broken redirect.
 - Check that a new test fails without the change.
+- CI runs `npm run test:ui`, which also measures the coverage of server and browser code. The minimum is in `tests/coverage/report.js`. Import `test` from `tests/coverage/fixture.ts`, otherwise browser code is not counted.
 
 ## Releases
 
