@@ -5,4 +5,4 @@ dist/
 .github/
 .release-please/manifest.json
 CHANGELOG.md
-coverage
+/coverage
