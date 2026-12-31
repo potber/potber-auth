@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [1.9.1] - 2026-12-31
+
+### Fixed
+
+- If `potber-api` is not available, the login says so instead of blaming the password.
+- Responses of `potber-api` are checked before they are used.
+- Preview addresses with special characters in the subdomain are rejected.
+
+### Chores
+
+- All components use the Svelte 5 syntax.
+- All code is linted and type-checked, including Svelte components.
+- CI limits complexity, duplicated and dead code, requires a minimum test coverage and scans the code with CodeQL.
+- Added `AGENTS.md`.
+
 ## [1.9.0] - 2026-12-28
 
 ### Changed
